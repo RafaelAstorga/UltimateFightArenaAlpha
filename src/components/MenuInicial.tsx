@@ -1,14 +1,50 @@
 import React, { useState } from 'react';
+import SelecionarPersonagem from './SelecionarPersonagem';
+import SelecionarMapa from './SelecionarMapa';
 
 interface MenuInicialProps {
-  onStartGame: (mode: string, config?: { dificuldade: string, tempo: number }) => void;
+  onStartGame: (mode: string, config?: { dificuldade: string, tempo: number }, personagem?: string) => void;
 }
+
+const personagens = [
+  'Naruto',
+  'Sasuke',
+  'Goku',
+  'Vegeta',
+  'Luffy',
+  'Tanjiro'
+];
+
+const mapas = [
+  'Cidade em Ruínas',
+  'Templo do Dragão'
+];
 
 function MenuInicial({ onStartGame }: MenuInicialProps) {
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [showConfig, setShowConfig] = useState(false);
   const [dificuldade, setDificuldade] = useState('médio');
   const [tempo, setTempo] = useState(90);
+  const [showPersonagem, setShowPersonagem] = useState(false);
+  const [showMapa, setShowMapa] = useState(false);
+  const [personagemSelecionado, setPersonagemSelecionado] = useState<string | null>(null);
+
+  const handleSelecionarModo = (modo: string) => {
+    setSelectedMode(modo);
+    setShowPersonagem(true);
+  };
+
+  const handleSelecionarPersonagem = (personagem: string) => {
+    setShowPersonagem(false);
+    setPersonagemSelecionado(personagem);
+    setShowMapa(true);
+  };
+
+  const handleSelecionarMapa = (mapa: string) => {
+    setShowMapa(false);
+    onStartGame(selectedMode!, { dificuldade, tempo }, personagemSelecionado!);
+    // Aqui você pode passar o mapa selecionado para o Game futuramente
+  };
 
   return (
     <div className="menu-container">
@@ -16,8 +52,9 @@ function MenuInicial({ onStartGame }: MenuInicialProps) {
         <>
           <h1>UltimateFightArena</h1>
           <div className="menu-buttons">
-            <button onClick={() => setSelectedMode('survival')}>Modo Sobrevivência</button>
-            <button onClick={() => setSelectedMode('versus')}>Modo Versus</button>
+            <button onClick={() => handleSelecionarModo('survival')}>Modo Sobrevivência</button>
+            <button onClick={() => handleSelecionarModo('versus')}>Modo Versus</button>
+            <button onClick={() => handleSelecionarModo('treino')}>Treino</button>
             <button onClick={() => setShowConfig(true)}>Configurações</button>
           </div>
         </>
@@ -57,22 +94,19 @@ function MenuInicial({ onStartGame }: MenuInicialProps) {
           </div>
         </div>
       )}
-      {selectedMode && !showConfig && (
-        <div className="mode-select">
-          <h2>{selectedMode === 'survival' ? 'Modo Sobrevivência' : 'Modo Versus'}</h2>
-          <div className="menu-buttons">
-            {selectedMode === 'versus' && (
-              <>
-                <button onClick={() => onStartGame('pvp')}>Jogador vs Jogador</button>
-                <button onClick={() => onStartGame('cpu')}>Jogador vs CPU</button>
-              </>
-            )}
-            {selectedMode === 'survival' && (
-              <button onClick={() => onStartGame('survival')}>Começar</button>
-            )}
-            <button className="back-button" onClick={() => setSelectedMode(null)}>Voltar</button>
-          </div>
-        </div>
+      {showPersonagem && !showMapa && (
+        <SelecionarPersonagem 
+          personagens={personagens} 
+          onSelecionar={handleSelecionarPersonagem} 
+          onVoltar={() => { setShowPersonagem(false); setSelectedMode(null); }}
+        />
+      )}
+      {showMapa && (
+        <SelecionarMapa 
+          mapas={mapas} 
+          onSelecionar={handleSelecionarMapa} 
+          onVoltar={() => { setShowMapa(false); setShowPersonagem(true); }}
+        />
       )}
     </div>
   );
